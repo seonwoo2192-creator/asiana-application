@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 아시아나항공 채용 시스템</title>
+    <style>
+        body, h1, h2, h3, p, ul, li { margin: 0; padding: 0; list-style: none; font-family: 'Pretendard', -apple-system, sans-serif; line-height: 1.6; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 10%; background: #fff; position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo { font-weight: 800; font-size: 1.6rem; color: #d6001c; cursor: pointer; }
+        nav a { text-decoration: none; color: #444; margin-left: 30px; font-weight: 500; cursor: pointer; }
+
+        .hero {
+            width: 100%; height: 450px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://img.asiana.com/main/images/main_visual_01.jpg') no-repeat center/cover;
+            display: flex; align-items: center; justify-content: center; text-align: center; color: white;
+        }
+        .btn-main { padding: 18px 50px; background: #d6001c; color: white; border: none; border-radius: 4px; font-size: 1.2rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
+
+        #application-form { display: none; padding: 60px 10%; background: #f8f9fa; }
+        .form-container { background: white; padding: 40px; border-radius: 12px; max-width: 700px; margin: 0 auto; box-shadow: 0 5px 25px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; font-size: 0.95rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
+        .form-group textarea { height: 120px; resize: none; }
+        
+        .btn-submit { width: 100%; padding: 16px; background: #d6001c; color: white; border: none; border-radius: 4px; font-size: 1.1rem; cursor: pointer; font-weight: bold; margin-top: 20px; }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+
+        footer { background: #222; color: #888; text-align: center; padding: 30px 0; font-size: 0.8rem; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="location.reload()">ASIANA AIRLINES</div>
+        <nav>
+            <a onclick="showForm()">채용지원</a>
+            <a onclick="alert('지원 완료 후 확인 가능합니다.')" id="status-nav">지원현황</a>
+        </nav>
+    </header>
+
+    <div id="main-content">
+        <section class="hero">
+            <div>
+                <h2 style="font-size: 2.5rem; margin-bottom: 15px;">2026 상반기 캐빈승무원 신입 채용</h2>
+                <p style="margin-bottom: 30px; opacity: 0.9;">아시아나항공과 함께 최고의 서비스를 실현할 주인공을 모십니다.</p>
+                <button class="btn-main" onclick="showForm()">지금 지원하기</button>
+            </div>
+        </section>
+    </div>
+
+    <section id="application-form">
+        <div class="form-container">
+            <h2 style="text-align:center; margin-bottom:30px; color:#222;">입사지원서 작성</h2>
+            <form id="recruitForm">
+                <div class="form-group">
+                    <label>성명</label>
+                    <input type="text" id="userName" placeholder="실명을 입력하세요" required>
+                </div>
+                <div class="form-group">
+                    <label>이메일 주소</label>
+                    <input type="email" id="userEmail" placeholder="example@asiana.com" required>
+                </div>
+                <div class="form-group">
+                    <label>연락처</label>
+                    <input type="tel" id="userPhone" placeholder="010-0000-0000" required>
+                </div>
+                
+                <hr style="margin: 30px 0; border: 0.5px solid #eee;">
+                
+                <div class="form-group">
+                    <label>1. 아시아나항공 지원 동기 (자기소개)</label>
+                    <textarea id="msgQ1" required placeholder="본인만의 특별한 동기를 작성해주세요."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>2. 서비스 마인드 및 본인의 강점</label>
+                    <textarea id="msgQ2" required placeholder="승무원으로서 갖춘 역량을 작성해주세요."></textarea>
+                </div>
+                
+                <button type="button" id="submitBtn" class="btn-submit" onclick="sendToDiscord()">지원서 제출하기</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 ASIANA AIRLINES RECRUITMENT. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script>
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1502686108797112363/k5fyY7ANcq3wuTwyH0fXypqRBeY0aCVG0Hhnobxpqb5r6DKuQyUnTPOOVE60w0TZlCsp";
+
+        function showForm() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('application-form').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        async function sendToDiscord() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const phone = document.getElementById('userPhone').value;
+            const q1 = document.getElementById('msgQ1').value;
+            const q2 = document.getElementById('msgQ2').value;
+            const submitBtn = document.getElementById('submitBtn');
+
+            if(!name || !email || !phone || !q1 || !q2) {
+                alert("모든 항목을 정확히 입력해주세요.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "전송 중...";
+
+            // 디스코드 전송 데이터 구조 (Embed)
+            const payload = {
+                username: "아시아나 채용 관리실",
+                avatar_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Asiana_Airlines_logo.svg/1200px-Asiana_Airlines_logo.svg.png",
+                embeds: [{
+                    title: "✈️ [신입 채용] 새로운 지원서 접수",
+                    description: `**${name}** 님이 지원서를 제출하였습니다.`,
+                    color: 14024732,
+                    fields: [
+                        { name: "👤 성명", value: name, inline: true },
+                        { name: "📧 이메일", value: email, inline: true },
+                        { name: "📞 연락처", value: phone, inline: true },
+                        { name: "📝 지원동기", value: q1 },
+                        { name: "🌟 서비스 강점", value: q2 }
+                    ],
+                    footer: { text: "Asiana Airlines Recruitment System" },
+                    timestamp: new Date()
+                }]
+            };
+
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert("지원서가 성공적으로 접수되었습니다.\n디스코드 채널을 확인해주세요!");
+                    location.reload(); // 성공 시 초기화
+                } else {
+                    throw new Error('전송 실패');
+                }
+            } catch (error) {
+                alert("오류가 발생했습니다. 웹후크 설정을 확인하세요.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "지원서 제출하기";
+            }
+        }
+    </script>
+</body>
+</html>
